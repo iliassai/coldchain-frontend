@@ -47,18 +47,31 @@ export interface Refrigerator {
   threshold_policy: Threshold | null;
   latest_reading: Reading | null;
   sensor_count?: number;
-  open_incident_count?: number;
+  open_incident_count: number;
 }
 
-export interface HistoryRow {
-  id: string;
-  sensor: string;
-  temperature: string;
-  humidity: string | null;
-  measured_at: string;
-  received_at: string;
-  is_test: boolean;
-  test_run_id: string | null;
+export interface MeasurementStats {
+  count: number;
+  average: string;
+  median: string;
+  min: string;
+  max: string;
+  first_at: string;
+  last_at: string;
+}
+
+export interface MeasurementBucket {
+  start: string;
+  end: string;
+  count: number;
+  temperature: MeasurementStats;
+  humidity: MeasurementStats | null;
+}
+
+export interface MeasurementSummary {
+  count: number;
+  bucket_seconds: number;
+  results: MeasurementBucket[];
 }
 
 export type IncidentKind = "TEMPERATURE_OUT_OF_RANGE" | "SENSOR_SILENT";
@@ -80,8 +93,8 @@ export interface Incident {
 
 export interface IncidentUser {
   id: number;
-  email: string;
   full_name: string;
+  role: Role;
 }
 
 export interface Acknowledgement {
@@ -101,7 +114,9 @@ export interface NotificationEvent {
   id: string;
   recipient: IncidentUser;
   is_test: boolean;
+  channel: string;
   trigger_type: string;
+  measurement: Pick<Reading, "temperature" | "humidity" | "measured_at"> | null;
   escalation_level: number;
   scheduled_for: string;
   acknowledgement_deadline: string | null;

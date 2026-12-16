@@ -1,9 +1,9 @@
 import type {
   Comment,
-  HistoryRow,
   Incident,
   IncidentStatus,
   Page,
+  MeasurementSummary,
   Refrigerator,
   Timeline,
   User,
@@ -60,6 +60,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     credentials: "same-origin",
     ...options,
     headers,
+    signal: options.signal ?? AbortSignal.timeout(5000),
   });
 
   if (response.status === 204) return undefined as T;
@@ -76,11 +77,6 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
-function historyQuery(refrigeratorId: string, from: string, to: string) {
-  const params = new URLSearchParams({ from, to, page_size: "100" });
-  return `/refrigerators/${refrigeratorId}/measurements/?${params}`;
-}
-
 export const api = {
   csrf: () => request<{ csrfToken: string }>("/auth/csrf/"),
   login: (email: string, password: string) =>
@@ -90,11 +86,16 @@ export const api = {
 
   refrigerators: () => request<Page<Refrigerator>>("/refrigerators/?page_size=100"),
   refrigerator: (id: string) => request<Refrigerator>(`/refrigerators/${id}/`),
-  history: (id: string, from: string, to: string) =>
-    request<Page<HistoryRow>>(historyQuery(id, from, to)),
+  measurementSummary: (id: string, from: string, to: string) => {
+    const params = new URLSearchParams({ from, to });
+    return request<MeasurementSummary>(`/refrigerators/${id}/measurements/summary/?${params}`);
+  },
 
-  incidents: (status: IncidentStatus) =>
-    request<Page<Incident>>(`/incidents/?status=${status}&page_size=100`),
+  incidents: (status: IncidentStatus, refrigeratorId?: string) => {
+    const params = new URLSearchParams({ status, page_size: "100" });
+    if (refrigeratorId) params.set("refrigerator", refrigeratorId);
+    return request<Page<Incident>>(`/incidents/?${params}`);
+  },
   incident: (id: string) => request<Incident>(`/incidents/${id}/`),
   timeline: (id: string) => request<Timeline>(`/incidents/${id}/timeline/`),
 

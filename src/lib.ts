@@ -19,7 +19,7 @@ export function formatAge(iso: string | null, now = Date.now()) {
 }
 
 export function formatDate(iso: string | null) {
-  if (!iso) return "—";
+  if (!iso) return "Date inconnue";
   return new Date(iso).toLocaleString("fr-FR", {
     dateStyle: "short",
     timeStyle: "short",

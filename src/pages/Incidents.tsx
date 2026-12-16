@@ -8,7 +8,7 @@ import { useAsync } from "../useAsync";
 
 const kindLabel: Record<IncidentKind, string> = {
   TEMPERATURE_OUT_OF_RANGE: "Température hors plage",
-  SENSOR_SILENT: "Capteur silencieux",
+  SENSOR_SILENT: "Réfrigérateur sans relevé",
 };
 
 export function Incidents() {
@@ -76,7 +76,7 @@ export function Incidents() {
                       {incident.refrigerator.name}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">{incident.sensor.name}</td>
+                  <td className="px-4 py-3">{incident.kind === "SENSOR_SILENT" ? "Tous les capteurs" : incident.sensor.name}</td>
                   <td className="px-4 py-3">{kindLabel[incident.kind]}</td>
                   <td className="px-4 py-3">{formatDate(incident.started_at)}</td>
                   <td className="px-4 py-3">

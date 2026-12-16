@@ -28,10 +28,11 @@ export function RefrigeratorDetail() {
   const history = useAsync(
     () =>
       allowed
-        ? api.history(id, new Date(range.from).toISOString(), new Date(range.to).toISOString())
+        ? api.measurementSummary(id, new Date(range.from).toISOString(), new Date(range.to).toISOString())
         : Promise.resolve(null),
     [id, range.from, range.to, allowed],
   );
+  const incidents = useAsync(() => api.incidents("OPEN", id), [id]);
 
   if (fridge.loading) return <p className="text-slate-600">Chargement…</p>;
   if (fridge.error) return <p className="rounded-lg bg-red-50 p-4 text-red-700">{fridge.error}</p>;
@@ -39,7 +40,10 @@ export function RefrigeratorDetail() {
 
   const item = fridge.data;
   const threshold = item.threshold_policy;
-  const rows = history.data?.results ?? [];
+  const buckets = history.data?.results ?? [];
+  const bucketSeconds = history.data?.bucket_seconds ?? 1200;
+  const formatNumber = (value: string | number) =>
+    new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(Number(value));
 
   return (
     <section className="space-y-6">
@@ -60,17 +64,17 @@ export function RefrigeratorDetail() {
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm text-slate-500">Dernière mesure</p>
           <p className="mt-1 text-3xl font-bold">
-            {item.latest_reading ? `${item.latest_reading.temperature} °C` : "—"}
+            {item.latest_reading ? `${item.latest_reading.temperature} °C` : "Aucune mesure"}
           </p>
           <p className="text-sm text-slate-500">
-            {item.latest_reading?.humidity ?? "—"} % ·{" "}
+            {item.latest_reading?.humidity != null ? `Humidité ${item.latest_reading.humidity} %` : "Humidité indisponible"} ·{" "}
             {formatAge(item.latest_reading?.measured_at ?? null)}
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm text-slate-500">Plage autorisée</p>
           <p className="mt-1 text-3xl font-bold">
-            {threshold ? `${threshold.min_temperature}–${threshold.max_temperature} °C` : "—"}
+            {threshold ? `${threshold.min_temperature}–${threshold.max_temperature} °C` : "Aucune plage définie"}
           </p>
           <p className="text-sm text-slate-500">
             {threshold ? `Depuis le ${formatDate(threshold.effective_from)}` : "Aucune politique"}
@@ -78,10 +82,84 @@ export function RefrigeratorDetail() {
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm text-slate-500">Incidents ouverts</p>
-          <p className="mt-1 text-3xl font-bold">{item.open_incident_count ?? 0}</p>
+          <p className="mt-1 text-3xl font-bold">{item.open_incident_count}</p>
           <p className="text-sm text-slate-500">{item.sensor_count ?? item.sensors.length} capteur(s)</p>
         </div>
       </div>
+
+      <section aria-labelledby="open-incidents-title" className="rounded-xl border border-red-200 bg-red-50 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="open-incidents-title" className="text-lg font-semibold text-slate-950">
+            {item.open_incident_count === 1 ? "Incident ouvert" : "Incidents ouverts"} <span className="text-slate-600">({item.open_incident_count})</span>
+          </h2>
+        </div>
+        {incidents.loading ? (
+          <p role="status" className="mt-3 text-sm text-slate-700">Chargement des incidents…</p>
+        ) : incidents.error ? (
+          <div className="mt-3 text-sm text-slate-800">
+            <p role="alert">{incidents.error}</p>
+            <button className="mt-2 min-h-11 rounded-lg border border-slate-400 bg-white px-4 font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" onClick={incidents.reload}>Réessayer</button>
+          </div>
+        ) : incidents.data?.results.length ? (
+          <ul className="mt-3 space-y-3">
+            {incidents.data.results.map((incident) => {
+              const temperatureIncident = incident.kind === "TEMPERATURE_OUT_OF_RANGE";
+              const measurement = incident.trigger_measurement;
+              const min = incident.threshold_policy?.min_temperature;
+              const max = incident.threshold_policy?.max_temperature;
+              const outOfRange = temperatureIncident && measurement && min != null && max != null;
+              return (
+                <li key={incident.id}>
+                  <article className="grid gap-4 rounded-lg border border-red-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,0.8fr)] sm:items-center sm:gap-6">
+                    <div className="min-w-0">
+                      <div className="flex items-start gap-3">
+                        <span aria-hidden="true" className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-red-100 text-lg text-red-900">!</span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-lg font-bold leading-snug text-slate-950">
+                              {temperatureIncident ? "Température hors plage" : "Aucun relevé depuis 40 min"}
+                            </h3>
+                            <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-900">Ouvert</span>
+                          </div>
+                          <p className="mt-1 text-sm text-slate-700">
+                            {item.name}{item.location ? ` · ${item.location}` : ""}{temperatureIncident ? ` · Capteur ${incident.sensor.name}` : " · Tous les capteurs silencieux"}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-700">
+                            Ouvert {formatAge(incident.started_at)} · depuis le {formatDate(incident.started_at)}
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        to={`/incidents/${incident.id}`}
+                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-red-800 px-4 py-2 text-sm font-semibold text-white hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                      >
+                        Voir l’incident
+                      </Link>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4">
+                      {measurement ? (
+                        <>
+                          <p className="text-sm font-semibold text-slate-800">Mesure déclencheuse</p>
+                          <p className={`mt-2 text-base font-bold ${outOfRange ? "text-red-800" : "text-slate-950"}`}>
+                            Température {formatNumber(measurement.temperature)} °C
+                          </p>
+                          {measurement.humidity != null && <p className="mt-1 text-sm text-slate-800">Humidité {formatNumber(measurement.humidity)} %</p>}
+                          {outOfRange && <p className="mt-1 text-sm font-medium text-slate-700">Plage attendue : {formatNumber(min)}–{formatNumber(max)} °C</p>}
+                          <p className="mt-2 text-sm text-slate-600">Mesurée le {formatDate(measurement.measured_at)}</p>
+                        </>
+                      ) : (
+                        <p className="text-sm text-slate-700">Aucune mesure associée à cet incident.</p>
+                      )}
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">Aucun incident ouvert.</p>
+        )}
+      </section>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="font-semibold">Capteurs</h2>
@@ -105,34 +183,43 @@ export function RefrigeratorDetail() {
 
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-semibold">Historique de température</h2>
+          <div>
+            <h2 className="font-semibold">Historique des mesures</h2>
+            <p className="mt-0.5 text-sm text-slate-500">Température et humidité sur la période choisie</p>
+          </div>
           {allowed && (
             <form
-              className="flex flex-wrap items-end gap-2 text-sm"
+              className="flex flex-wrap items-end gap-2"
               onSubmit={(event) => {
                 event.preventDefault();
                 setRange({ from, to });
               }}
             >
-              <label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                 Du
                 <input
+                  name="from"
+                  autoComplete="off"
                   type="datetime-local"
                   value={from}
+                  max={to}
                   onChange={(event) => setFrom(event.target.value)}
-                  className="ml-1 rounded-md border border-slate-300 px-2 py-1"
+                  className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
                 />
               </label>
-              <label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                 Au
                 <input
+                  name="to"
+                  autoComplete="off"
                   type="datetime-local"
                   value={to}
+                  min={from}
                   onChange={(event) => setTo(event.target.value)}
-                  className="ml-1 rounded-md border border-slate-300 px-2 py-1"
+                  className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
                 />
               </label>
-              <button className="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white">
+              <button className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
                 Afficher
               </button>
             </form>
@@ -144,43 +231,22 @@ export function RefrigeratorDetail() {
             L’historique détaillé est réservé aux opérateurs N3 et aux administrateurs.
           </p>
         ) : history.loading ? (
-          <p className="mt-3 text-slate-500">Chargement de l’historique…</p>
+          <p className="mt-4 text-sm text-slate-500">Chargement des mesures…</p>
         ) : history.error ? (
-          <p className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-700">{history.error}</p>
-        ) : rows.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">Aucune mesure sur cette période.</p>
+          <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{history.error}</p>
+        ) : history.data?.count === 0 ? (
+          <p className="mt-4 rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-500">Aucune mesure sur cette période.</p>
         ) : (
-          <>
-            <div className="mt-3">
+          <div className="mt-4 grid gap-5 2xl:grid-cols-2">
               <TemperatureChart
-                rows={rows}
+                buckets={buckets}
+                metric="temperature"
+                bucketSeconds={bucketSeconds}
                 min={Number(threshold?.min_temperature ?? 2)}
                 max={Number(threshold?.max_temperature ?? 8)}
               />
-            </div>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-slate-500">
-                  <tr>
-                    <th className="py-2 font-medium">Mesuré le</th>
-                    <th className="py-2 font-medium">Température</th>
-                    <th className="py-2 font-medium">Humidité</th>
-                    <th className="py-2 font-medium">Reçu le</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.id} className="border-b border-slate-100">
-                      <td className="py-2">{formatDate(row.measured_at)}</td>
-                      <td className="py-2">{row.temperature} °C</td>
-                      <td className="py-2">{row.humidity ?? "—"} %</td>
-                      <td className="py-2 text-slate-500">{formatDate(row.received_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+              <TemperatureChart buckets={buckets} metric="humidity" bucketSeconds={bucketSeconds} />
+          </div>
         )}
       </div>
     </section>

@@ -45,10 +45,10 @@ export function Overview() {
               <StatusBadge status={refrigeratorStatus(fridge)} />
             </div>
             <p className="mt-4 text-3xl font-bold">
-              {fridge.latest_reading ? `${fridge.latest_reading.temperature} °C` : "—"}
+              {fridge.latest_reading ? `${fridge.latest_reading.temperature} °C` : "Aucune mesure"}
             </p>
             <p className="text-sm text-slate-500">
-              Humidité {fridge.latest_reading?.humidity ?? "—"} % ·{" "}
+              {fridge.latest_reading?.humidity != null ? `Humidité ${fridge.latest_reading.humidity} %` : "Humidité indisponible"} ·{" "}
               {formatAge(fridge.latest_reading?.measured_at ?? null)}
             </p>
             <div className="mt-3 flex justify-between text-xs text-slate-500">
@@ -58,7 +58,7 @@ export function Overview() {
               </span>
               <span>
                 {fridge.sensor_count ?? fridge.sensors.length} capteur(s) ·{" "}
-                {fridge.open_incident_count ?? 0} incident(s)
+                {fridge.open_incident_count} incident(s)
               </span>
             </div>
           </Link>
