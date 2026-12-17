@@ -20,15 +20,14 @@ export function Layout() {
             <NavLink to="/" end className={navClass}>
               Réfrigérateurs
             </NavLink>
-            <NavLink to="/incidents" className={navClass}>
-              Incidents
-            </NavLink>
+            {user?.role && <NavLink to="/incidents" className={navClass}>Incidents</NavLink>}
           </nav>
           {user && (
             <div className="flex items-center gap-3 text-sm">
               <span className="text-slate-600">
-                {user.full_name || user.email} · {roleLabel(user.role)}
+                {user.full_name || user.email} · {user.role ? roleLabel(user.role) : "Compte utilisateur"}
               </span>
+              {user.role === "ADMIN" && <a className={navClass({ isActive: false })} href="/admin/">Administration</a>}
               <button
                 className="rounded-md border border-slate-300 px-3 py-1.5 font-medium hover:bg-slate-100"
                 onClick={async () => {

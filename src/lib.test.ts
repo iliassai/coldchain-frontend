@@ -45,10 +45,10 @@ describe("helpers", () => {
     expect(formatAge(new Date(now - 2 * 3600000).toISOString(), now)).toBe("il y a 2 h");
   });
 
-  it("limits history to N3 and admins", () => {
-    expect(canSeeHistory("OPERATOR_1")).toBe(false);
-    expect(canSeeHistory("OPERATOR_2")).toBe(false);
-    expect(canSeeHistory("OPERATOR_3")).toBe(true);
+  it("limits exports to the direction role and admins", () => {
+    expect(canSeeHistory("TECH")).toBe(false);
+    expect(canSeeHistory("MANAGER")).toBe(false);
+    expect(canSeeHistory("CEO")).toBe(true);
     expect(canSeeHistory("ADMIN")).toBe(true);
   });
 });

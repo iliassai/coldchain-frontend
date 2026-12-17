@@ -14,7 +14,15 @@ const kindLabel: Record<IncidentKind, string> = {
 export function Incidents() {
   const { user } = useAuth();
   const [status, setStatus] = useState<IncidentStatus>("OPEN");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const { data, error, loading, reload } = useAsync(() => api.incidents(status), [status]);
+  const exportParams = new URLSearchParams();
+  if (from) exportParams.set("from", new Date(`${from}T00:00:00`).toISOString());
+  if (to) exportParams.set("to", new Date(`${to}T23:59:59.999`).toISOString());
+  const query = exportParams.toString();
+  const exportHref = `/api/v1/exports/incidents.csv${query ? `?${query}` : ""}`;
+  const exportRangeValid = Boolean(from) === Boolean(to);
 
   return (
     <section>
@@ -44,6 +52,12 @@ export function Incidents() {
           </button>
         </div>
       </div>
+
+      {canSeeHistory(user?.role) && <form className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4" onSubmit={(event) => event.preventDefault()}>
+        <label className="grid gap-1 text-xs font-medium text-slate-600">Du<input type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} className="min-h-10 rounded-md border border-slate-300 px-3 text-sm text-slate-900" /></label>
+        <label className="grid gap-1 text-xs font-medium text-slate-600">Au<input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} className="min-h-10 rounded-md border border-slate-300 px-3 text-sm text-slate-900" /></label>
+        {exportRangeValid ? <a className="min-h-10 rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" href={exportHref}>Exporter CSV{!from && !to ? " · tout" : ""}</a> : <span className="pb-2 text-xs text-slate-600">Renseignez les deux dates, ou laissez-les vides pour tout exporter.</span>}
+      </form>}
 
       {loading ? (
         <p className="text-slate-600">Chargement des incidents…</p>

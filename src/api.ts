@@ -90,6 +90,11 @@ export const api = {
     const params = new URLSearchParams({ from, to });
     return request<MeasurementSummary>(`/refrigerators/${id}/measurements/summary/?${params}`);
   },
+  setThreshold: (id: string, min_temperature: number, max_temperature: number) =>
+    request(`/refrigerators/${id}/threshold-policies/`, {
+      method: "POST",
+      body: JSON.stringify({ min_temperature, max_temperature }),
+    }),
 
   incidents: (status: IncidentStatus, refrigeratorId?: string) => {
     const params = new URLSearchParams({ status, page_size: "100" });

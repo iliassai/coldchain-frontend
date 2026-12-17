@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     // Same-origin proxy: the browser keeps first-party session/CSRF cookies.
-    proxy: { "/api": { target: "http://127.0.0.1:8000", changeOrigin: false } },
+    proxy: {
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: false },
+      "/admin": { target: "http://127.0.0.1:8000", changeOrigin: false },
+      "/static": { target: "http://127.0.0.1:8000", changeOrigin: false },
+    },
   },
   test: { environment: "node" },
 });

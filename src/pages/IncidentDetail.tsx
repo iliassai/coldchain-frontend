@@ -20,9 +20,9 @@ const kindLabel: Record<IncidentKind, string> = {
 };
 
 const levels: { level: number; role: Role; activeAfterHours: number }[] = [
-  { level: 1, role: "OPERATOR_1", activeAfterHours: 0 },
-  { level: 2, role: "OPERATOR_2", activeAfterHours: 1 },
-  { level: 3, role: "OPERATOR_3", activeAfterHours: 2 },
+  { level: 1, role: "TECH", activeAfterHours: 0 },
+  { level: 2, role: "MANAGER", activeAfterHours: 1 },
+  { level: 3, role: "CEO", activeAfterHours: 2 },
 ];
 
 function reading(value: Pick<Reading, "temperature" | "humidity"> | null | undefined) {
@@ -294,19 +294,19 @@ export function IncidentDetail() {
           <p className="mt-0.5 text-[11px] text-slate-500">
             {incident.kind === "SENSOR_SILENT" ? "Aucun capteur actif n’a transmis depuis 40 min" : threshold ? `Plage ${threshold.min_temperature}–${threshold.max_temperature} °C` : "À l’ouverture de l’incident"}
           </p>
+          {incident.kind === "TEMPERATURE_OUT_OF_RANGE" && incident.minimum_temperature != null && incident.maximum_temperature != null && <p className="mt-1 text-xs font-medium text-slate-700">Extrêmes observés : {incident.minimum_temperature} °C min · {incident.maximum_temperature} °C max</p>}
         </div>
       </section>
 
       <section aria-labelledby="escalation-heading">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="escalation-heading" className="text-base font-bold text-slate-900">Suivi des opérateurs</h2>
-          <p className="text-[11px] text-slate-500">N1 immédiat · N2 +1 h · N3 +2 h</p>
+          <p className="text-[11px] text-slate-500">Technicien immédiat · Responsable après 1 h · Direction après 2 h</p>
         </div>
         <div className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {operatorStates.map((item) => (
             <div key={item.level} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2">
               <div className="flex min-w-36 items-center gap-2">
-                <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">N{item.level}</span>
                 <span className="text-xs font-semibold text-slate-800">{roleLabel(item.role)}</span>
               </div>
               <span className={`text-xs ${item.latest?.acknowledgement_status === "PENDING" ? "font-semibold text-amber-700" : "text-slate-600"}`}>

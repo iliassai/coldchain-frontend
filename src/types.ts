@@ -1,10 +1,10 @@
-export type Role = "ADMIN" | "OPERATOR_1" | "OPERATOR_2" | "OPERATOR_3";
+export type Role = "ADMIN" | "TECH" | "MANAGER" | "CEO";
 
 export interface User {
   id: number;
   email: string;
   full_name: string;
-  role: Role;
+  role: Role | null;
   is_active: boolean;
 }
 
@@ -89,6 +89,8 @@ export interface Incident {
   trigger_measurement: Reading | null;
   resolution_measurement: Reading | null;
   threshold_policy: { id: string; min_temperature: string; max_temperature: string } | null;
+  minimum_temperature: string | null;
+  maximum_temperature: string | null;
 }
 
 export interface IncidentUser {

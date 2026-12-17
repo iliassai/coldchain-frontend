@@ -36,10 +36,14 @@ export function refrigeratorStatus(fridge: Refrigerator, now = Date.now()): Frid
   return "OK";
 }
 
-export function canSeeHistory(role: Role | undefined) {
-  return role === "OPERATOR_3" || role === "ADMIN";
+export function canSeeHistory(role: Role | null | undefined) {
+  return role === "CEO" || role === "ADMIN";
+}
+
+export function canSeeMeasurementHistory(role: Role | null | undefined) {
+  return role !== undefined;
 }
 
 export function roleLabel(role: Role) {
-  return { ADMIN: "Administrateur", OPERATOR_1: "Opérateur N1", OPERATOR_2: "Opérateur N2", OPERATOR_3: "Opérateur N3" }[role];
+  return { ADMIN: "Administrateur", TECH: "Technicien", MANAGER: "Responsable", CEO: "Direction" }[role];
 }
