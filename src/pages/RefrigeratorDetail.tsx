@@ -88,7 +88,7 @@ export function RefrigeratorDetail() {
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm text-slate-500">Incidents ouverts</p>
           <p className="mt-1 text-3xl font-bold">{item.open_incident_count}</p>
-          <p className="text-sm text-slate-500">{item.sensor_count ?? item.sensors.length} capteur(s)</p>
+          <p className="text-sm text-slate-500">Surveillance continue</p>
         </div>
       </div>
 
@@ -145,12 +145,12 @@ export function RefrigeratorDetail() {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-lg font-bold leading-snug text-slate-950">
-                              {temperatureIncident ? "Température hors plage" : "Aucun relevé depuis 40 min"}
+                              Température hors plage
                             </h3>
                             <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-900">Ouvert</span>
                           </div>
                           <p className="mt-1 text-sm text-slate-700">
-                            {item.name}{item.location ? ` · ${item.location}` : ""}{temperatureIncident ? ` · Capteur ${incident.sensor.name}` : " · Tous les capteurs silencieux"}
+                            {item.name}{item.location ? ` · ${item.location}` : ""}
                           </p>
                           <p className="mt-1 text-sm text-slate-700">
                             Ouvert {formatAge(incident.started_at)} · depuis le {formatDate(incident.started_at)}
@@ -188,26 +188,6 @@ export function RefrigeratorDetail() {
           <p className="mt-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">Aucun incident ouvert.</p>
         )}
       </section>
-
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="font-semibold">Capteurs</h2>
-        {item.sensors.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500">Aucun capteur.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
-            {item.sensors.map((sensor) => (
-              <li key={sensor.id} className="flex justify-between py-2 text-sm">
-                <span>
-                  {sensor.name} {sensor.is_active ? "" : "(inactif)"}
-                </span>
-                <span className="text-slate-500">
-                  Dernière activité {formatAge(sensor.last_seen_at)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">

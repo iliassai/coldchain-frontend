@@ -16,7 +16,6 @@ import { useAsync } from "../useAsync";
 
 const kindLabel: Record<IncidentKind, string> = {
   TEMPERATURE_OUT_OF_RANGE: "Température hors plage",
-  SENSOR_SILENT: "Aucun relevé depuis 40 min",
 };
 
 const levels: { level: number; role: Role; activeAfterHours: number }[] = [
@@ -263,9 +262,7 @@ export function IncidentDetail() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-teal-800">{incident.refrigerator.name}</p>
             <h1 className="mt-0.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">{kindLabel[incident.kind]}</h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {incident.kind === "SENSOR_SILENT" ? "Tous les capteurs du réfrigérateur sont silencieux" : `Capteur ${incident.sensor.name}`}
-            </p>
+            <p className="mt-0.5 text-xs text-slate-500">{incident.refrigerator.name}</p>
           </div>
           <span className={`rounded-full px-3 py-1 text-sm font-bold ${incident.status === "OPEN" ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`}>
             {incident.status === "OPEN" ? "En cours" : "Résolu"}
@@ -289,12 +286,12 @@ export function IncidentDetail() {
         <div className="border-t border-slate-200 p-3 sm:border-l sm:border-t-0 sm:p-4 lg:border-l-0 lg:border-t">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Mesure déclencheuse</p>
           <p className="mt-1 text-xl font-bold tabular-nums text-slate-950">
-            {incident.kind === "SENSOR_SILENT" ? "Aucune mesure reçue" : reading(trigger)}
+            {reading(trigger)}
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {incident.kind === "SENSOR_SILENT" ? "Aucun capteur actif n’a transmis depuis 40 min" : threshold ? `Plage ${threshold.min_temperature}–${threshold.max_temperature} °C` : "À l’ouverture de l’incident"}
+            {threshold ? `Plage ${threshold.min_temperature}–${threshold.max_temperature} °C` : "À l’ouverture de l’incident"}
           </p>
-          {incident.kind === "TEMPERATURE_OUT_OF_RANGE" && incident.minimum_temperature != null && incident.maximum_temperature != null && <p className="mt-1 text-xs font-medium text-slate-700">Extrêmes observés : {incident.minimum_temperature} °C min · {incident.maximum_temperature} °C max</p>}
+          {incident.minimum_temperature != null && incident.maximum_temperature != null && <p className="mt-1 text-xs font-medium text-slate-700">Extrêmes observés : {incident.minimum_temperature} °C min · {incident.maximum_temperature} °C max</p>}
         </div>
       </section>
 

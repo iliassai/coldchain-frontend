@@ -56,10 +56,7 @@ export function Overview() {
                 Plage {fridge.threshold_policy?.min_temperature ?? "?"}–
                 {fridge.threshold_policy?.max_temperature ?? "?"} °C
               </span>
-              <span>
-                {fridge.sensor_count ?? fridge.sensors.length} capteur(s) ·{" "}
-                {fridge.open_incident_count} incident(s)
-              </span>
+              <span>{fridge.open_incident_count} incident(s)</span>
             </div>
           </Link>
         ))}

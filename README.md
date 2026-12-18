@@ -6,7 +6,7 @@ React + TypeScript + Vite operator UI for the Cold Chain backend. It talks to Dj
 
 - Sign-in and current operator/role.
 - Refrigerator overview with latest reading, threshold, last-seen age, and display status.
-- Refrigerator detail: sensors, threshold, temperature chart, and measurement history (N3/admin).
+- Refrigerator detail: threshold, temperature chart, and measurement history (N3/admin).
 - Incident list (open; resolved for N3/admin).
 - Incident timeline with notification acknowledgement and comments for the recipient.
 

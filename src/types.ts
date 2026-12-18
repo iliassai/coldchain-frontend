@@ -23,13 +23,6 @@ export interface Threshold {
   effective_from: string;
 }
 
-export interface Sensor {
-  id: string;
-  name: string;
-  is_active: boolean;
-  last_seen_at: string | null;
-}
-
 export interface Reading {
   temperature: string;
   humidity: string | null;
@@ -43,10 +36,8 @@ export interface Refrigerator {
   location: string;
   is_active: boolean;
   created_at: string;
-  sensors: Sensor[];
   threshold_policy: Threshold | null;
   latest_reading: Reading | null;
-  sensor_count?: number;
   open_incident_count: number;
 }
 
@@ -74,13 +65,12 @@ export interface MeasurementSummary {
   results: MeasurementBucket[];
 }
 
-export type IncidentKind = "TEMPERATURE_OUT_OF_RANGE" | "SENSOR_SILENT";
+export type IncidentKind = "TEMPERATURE_OUT_OF_RANGE";
 export type IncidentStatus = "OPEN" | "RESOLVED";
 
 export interface Incident {
   id: string;
   refrigerator: { id: string; name: string };
-  sensor: { id: string; name: string };
   kind: IncidentKind;
   status: IncidentStatus;
   is_test: boolean;

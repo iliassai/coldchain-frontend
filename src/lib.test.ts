@@ -9,7 +9,6 @@ const fridge: Refrigerator = {
   location: "Lab",
   is_active: true,
   created_at: "2026-12-01T00:00:00Z",
-  sensors: [],
   threshold_policy: null,
   latest_reading: null,
   open_incident_count: 0,
