@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { useAuth } from "../auth-context";
 
 export function Login() {
   const { user, loading, login } = useAuth();

@@ -1,8 +1,6 @@
 import type { Refrigerator, Role } from "./types";
 
-export type FridgeStatus = "INACTIF" | "ALERTE" | "SILENCIEUX" | "OK";
-
-const SILENT_AFTER_MS = 40 * 60 * 1000;
+export type FridgeStatus = "INACTIF" | "ALERTE" | "OK";
 
 export function minutesSince(iso: string, now = Date.now()) {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
@@ -27,21 +25,14 @@ export function formatDate(iso: string | null) {
 }
 
 // Display-only: incidents and escalation stay authoritative in the backend.
-export function refrigeratorStatus(fridge: Refrigerator, now = Date.now()): FridgeStatus {
+export function refrigeratorStatus(fridge: Refrigerator): FridgeStatus {
   if (!fridge.is_active) return "INACTIF";
   if ((fridge.open_incident_count ?? 0) > 0) return "ALERTE";
-  const last = fridge.latest_reading?.measured_at;
-  if (!last) return "SILENCIEUX";
-  if (now - new Date(last).getTime() > SILENT_AFTER_MS) return "SILENCIEUX";
   return "OK";
 }
 
 export function canSeeHistory(role: Role | null | undefined) {
   return role === "CEO" || role === "ADMIN";
-}
-
-export function canSeeMeasurementHistory(role: Role | null | undefined) {
-  return role !== undefined;
 }
 
 export function roleLabel(role: Role) {

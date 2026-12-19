@@ -16,24 +16,18 @@ const fridge: Refrigerator = {
 
 describe("refrigeratorStatus", () => {
   it("marks an active fridge with an open incident as ALERTE", () => {
-    expect(refrigeratorStatus({ ...fridge, open_incident_count: 1 }, now)).toBe("ALERTE");
+    expect(refrigeratorStatus({ ...fridge, open_incident_count: 1 })).toBe("ALERTE");
   });
 
-  it("marks a fridge with no reading as SILENCIEUX", () => {
-    expect(refrigeratorStatus(fridge, now)).toBe("SILENCIEUX");
+  it("marks an active fridge without an open incident as OK", () => {
+    expect(refrigeratorStatus(fridge)).toBe("OK");
   });
 
-  it("marks a reading older than 40 minutes as SILENCIEUX", () => {
-    const measured_at = new Date(now - 41 * 60000).toISOString();
-    const reading = { temperature: "4.0", humidity: "50.0", measured_at, received_at: measured_at };
-    expect(refrigeratorStatus({ ...fridge, latest_reading: reading }, now)).toBe("SILENCIEUX");
-  });
-
-  it("marks a recent reading as OK and an inactive fridge as INACTIF", () => {
+  it("marks an active fridge with a recent reading as OK and an inactive fridge as INACTIF", () => {
     const measured_at = new Date(now - 5 * 60000).toISOString();
     const reading = { temperature: "4.0", humidity: "50.0", measured_at, received_at: measured_at };
-    expect(refrigeratorStatus({ ...fridge, latest_reading: reading }, now)).toBe("OK");
-    expect(refrigeratorStatus({ ...fridge, is_active: false }, now)).toBe("INACTIF");
+    expect(refrigeratorStatus({ ...fridge, latest_reading: reading })).toBe("OK");
+    expect(refrigeratorStatus({ ...fridge, is_active: false })).toBe("INACTIF");
   });
 });
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
-import { useAuth } from "../auth";
+import { useAuth } from "../auth-context";
 import { canSeeHistory, formatDate } from "../lib";
 import type { IncidentKind, IncidentStatus } from "../types";
 import { useAsync } from "../useAsync";

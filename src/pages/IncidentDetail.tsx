@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
-import { useAuth } from "../auth";
+import { useAuth } from "../auth-context";
 import { formatAge, formatDate, roleLabel } from "../lib";
 import type {
   Acknowledgement,
@@ -179,9 +179,13 @@ export function IncidentDetail() {
     [refrigeratorId],
   );
   const conversationRef = useRef<HTMLOListElement>(null);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const refreshWhenVisible = () => {
-      if (!document.hidden) reload();
+      if (!document.hidden) {
+        setNow(Date.now());
+        reload();
+      }
     };
     const interval = window.setInterval(refreshWhenVisible, 5000);
     window.addEventListener("focus", refreshWhenVisible);
@@ -218,7 +222,6 @@ export function IncidentDetail() {
     }
   }
 
-  const now = Date.now();
   const operatorStates = levels.map((item) => {
     const operatorNotifications = notifications.filter((notification) => notification.escalation_level === item.level);
     const latest = operatorNotifications.at(-1);

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useAuth } from "../auth";
+import { useAuth } from "../auth-context";
 import { roleLabel } from "../lib";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
-import { useAuth } from "../auth";
+import { useAuth } from "../auth-context";
 import { StatusBadge } from "../components/StatusBadge";
 import { TemperatureChart } from "../components/TemperatureChart";
-import { canSeeHistory, canSeeMeasurementHistory, formatAge, formatDate, refrigeratorStatus } from "../lib";
+import { canSeeHistory, formatAge, formatDate, refrigeratorStatus } from "../lib";
 import { useAsync } from "../useAsync";
 
 function toLocalInput(date: Date) {
@@ -18,25 +18,17 @@ const initialFrom = new Date(initialTo.getTime() - 24 * 60 * 60 * 1000);
 export function RefrigeratorDetail() {
   const { id = "" } = useParams();
   const { user } = useAuth();
-  const allowed = canSeeMeasurementHistory(user?.role);
 
   const [from, setFrom] = useState(toLocalInput(initialFrom));
   const [to, setTo] = useState(toLocalInput(initialTo));
   const [range, setRange] = useState({ from: from, to: to });
-  const [editingThreshold, setEditingThreshold] = useState(false);
-  const [thresholdError, setThresholdError] = useState("");
-  const [savingThreshold, setSavingThreshold] = useState(false);
 
   const fridge = useAsync(() => api.refrigerator(id), [id]);
   const history = useAsync(
-    () =>
-      allowed
-        ? api.measurementSummary(id, new Date(range.from).toISOString(), new Date(range.to).toISOString())
-        : Promise.resolve(null),
-    [id, range.from, range.to, allowed],
+    () => api.measurementSummary(id, new Date(range.from).toISOString(), new Date(range.to).toISOString()),
+    [id, range.from, range.to],
   );
   const incidents = useAsync(() => user?.role ? api.incidents("OPEN", id) : Promise.resolve(null), [id, user?.role]);
-  const mayManage = user?.role === "CEO" || user?.role === "ADMIN";
 
   if (fridge.loading) return <p className="text-slate-600">Chargement…</p>;
   if (fridge.error) return <p className="rounded-lg bg-red-50 p-4 text-red-700">{fridge.error}</p>;
@@ -83,7 +75,6 @@ export function RefrigeratorDetail() {
           <p className="text-sm text-slate-500">
             {threshold ? `Depuis le ${formatDate(threshold.effective_from)}` : "Aucune politique"}
           </p>
-          {mayManage && <button className="mt-2 min-h-10 rounded-md border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50" onClick={() => setEditingThreshold(!editingThreshold)}>Modifier la plage</button>}
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-sm text-slate-500">Incidents ouverts</p>
@@ -91,29 +82,6 @@ export function RefrigeratorDetail() {
           <p className="text-sm text-slate-500">Surveillance continue</p>
         </div>
       </div>
-
-      {editingThreshold && mayManage && (
-        <form className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4" onSubmit={async (event) => {
-          event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          setSavingThreshold(true);
-          setThresholdError("");
-          try {
-            await api.setThreshold(id, Number(form.get("minimum")), Number(form.get("maximum")));
-            setEditingThreshold(false);
-            fridge.reload();
-          } catch (error) {
-            setThresholdError(error instanceof Error ? error.message : "Impossible d’enregistrer la plage.");
-          } finally {
-            setSavingThreshold(false);
-          }
-        }}>
-          <label className="grid gap-1 text-sm font-medium">Température minimale (°C)<input required name="minimum" type="number" step="0.1" defaultValue={threshold?.min_temperature ?? "2"} className="min-h-10 rounded-md border border-slate-300 px-3" /></label>
-          <label className="grid gap-1 text-sm font-medium">Température maximale (°C)<input required name="maximum" type="number" step="0.1" defaultValue={threshold?.max_temperature ?? "8"} className="min-h-10 rounded-md border border-slate-300 px-3" /></label>
-          <button disabled={savingThreshold} className="min-h-10 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-60">{savingThreshold ? "Enregistrement…" : "Enregistrer"}</button>
-          {thresholdError && <p role="alert" className="basis-full text-sm text-red-700">{thresholdError}</p>}
-        </form>
-      )}
 
       <section aria-labelledby="open-incidents-title" className="rounded-xl border border-red-200 bg-red-50 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -195,43 +163,41 @@ export function RefrigeratorDetail() {
             <h2 className="font-semibold">Historique des mesures</h2>
             <p className="mt-0.5 text-sm text-slate-500">Température et humidité sur la période choisie</p>
           </div>
-          {allowed && (
-            <form
-              className="flex flex-wrap items-end gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setRange({ from, to });
-              }}
-            >
-              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                Du
-                <input
-                  name="from"
-                  autoComplete="off"
-                  type="datetime-local"
-                  value={from}
-                  max={to}
-                  onChange={(event) => setFrom(event.target.value)}
-                  className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                Au
-                <input
-                  name="to"
-                  autoComplete="off"
-                  type="datetime-local"
-                  value={to}
-                  min={from}
-                  onChange={(event) => setTo(event.target.value)}
-                  className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
-                />
-              </label>
-              <button className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
-                Afficher
-              </button>
-            </form>
-          )}
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setRange({ from, to });
+            }}
+          >
+            <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+              Du
+              <input
+                name="from"
+                autoComplete="off"
+                type="datetime-local"
+                value={from}
+                max={to}
+                onChange={(event) => setFrom(event.target.value)}
+                className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
+              Au
+              <input
+                name="to"
+                autoComplete="off"
+                type="datetime-local"
+                value={to}
+                min={from}
+                onChange={(event) => setTo(event.target.value)}
+                className="rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700"
+              />
+            </label>
+            <button className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+              Afficher
+            </button>
+          </form>
           {canSeeHistory(user?.role) && <a className="min-h-10 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50" href={`/api/v1/exports/measurements.csv?refrigerator=${encodeURIComponent(id)}&from=${encodeURIComponent(new Date(range.from).toISOString())}&to=${encodeURIComponent(new Date(range.to).toISOString())}`}>Exporter CSV</a>}
         </div>
 
