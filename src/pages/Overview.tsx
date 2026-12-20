@@ -5,10 +5,10 @@ import { formatAge, refrigeratorStatus } from "../lib";
 import { useAsync } from "../useAsync";
 
 export function Overview() {
-  const { data, error, loading, reload } = useAsync(() => api.refrigerators(), []);
+  const { data, error, loading, reload } = useAsync(() => api.refrigerators(), [], { pollMs: 5000 });
 
   if (loading) return <p className="text-slate-600">Chargement des réfrigérateurs…</p>;
-  if (error) {
+  if (error && !data) {
     return (
       <div className="rounded-lg bg-red-50 p-4 text-red-700">
         <p>{error}</p>
@@ -24,6 +24,7 @@ export function Overview() {
 
   return (
     <section>
+      {error && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Actualisation impossible : {error}</p>}
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Réfrigérateurs</h1>
         <button className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm" onClick={reload}>

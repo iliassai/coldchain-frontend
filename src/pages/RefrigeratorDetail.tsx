@@ -23,15 +23,16 @@ export function RefrigeratorDetail() {
   const [to, setTo] = useState(toLocalInput(initialTo));
   const [range, setRange] = useState({ from: from, to: to });
 
-  const fridge = useAsync(() => api.refrigerator(id), [id]);
+  const fridge = useAsync(() => api.refrigerator(id), [id], { pollMs: 5000 });
   const history = useAsync(
     () => api.measurementSummary(id, new Date(range.from).toISOString(), new Date(range.to).toISOString()),
     [id, range.from, range.to],
+    { pollMs: 15000 },
   );
   const incidents = useAsync(() => user?.role ? api.incidents("OPEN", id) : Promise.resolve(null), [id, user?.role]);
 
   if (fridge.loading) return <p className="text-slate-600">Chargement…</p>;
-  if (fridge.error) return <p className="rounded-lg bg-red-50 p-4 text-red-700">{fridge.error}</p>;
+  if (fridge.error && !fridge.data) return <p className="rounded-lg bg-red-50 p-4 text-red-700">{fridge.error}</p>;
   if (!fridge.data) return null;
 
   const item = fridge.data;
@@ -43,6 +44,7 @@ export function RefrigeratorDetail() {
 
   return (
     <section className="space-y-6">
+      {fridge.error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Actualisation impossible : {fridge.error}</p>}
       <div>
         <Link to="/" className="text-sm text-slate-500 underline">
           ← Tous les réfrigérateurs
@@ -203,12 +205,13 @@ export function RefrigeratorDetail() {
 
         {history.loading ? (
           <p className="mt-4 text-sm text-slate-500">Chargement des mesures…</p>
-        ) : history.error ? (
+        ) : history.error && !history.data ? (
           <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{history.error}</p>
         ) : history.data?.count === 0 ? (
           <p className="mt-4 rounded-lg bg-slate-50 p-5 text-center text-sm text-slate-500">Aucune mesure sur cette période.</p>
         ) : (
           <div className="mt-4 grid gap-5 2xl:grid-cols-2">
+              {history.error && <p role="alert" className="text-sm text-amber-800 2xl:col-span-2">Actualisation du graphe impossible : {history.error}</p>}
               <TemperatureChart
                 buckets={buckets}
                 metric="temperature"

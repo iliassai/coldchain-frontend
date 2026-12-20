@@ -58,6 +58,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const response = await fetch(`${BASE}${path}`, {
     credentials: "same-origin",
+    cache: "no-store",
     ...options,
     headers,
     signal: options.signal ?? AbortSignal.timeout(5000),

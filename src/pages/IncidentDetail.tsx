@@ -172,20 +172,18 @@ function Activity({ event, userId, occurredAt }: { event: TimelineEvent; userId:
 export function IncidentDetail() {
   const { id = "" } = useParams();
   const { user } = useAuth();
-  const { data, error, loading, reload } = useAsync(() => api.timeline(id), [id]);
+  const { data, error, loading, reload } = useAsync(() => api.timeline(id), [id], { pollMs: 5000 });
   const refrigeratorId = data?.incident.refrigerator.id ?? "";
   const refrigeratorResult = useAsync(
     () => refrigeratorId ? api.refrigerator(refrigeratorId) : Promise.resolve(null),
     [refrigeratorId],
+    { pollMs: 5000 },
   );
   const conversationRef = useRef<HTMLOListElement>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const refreshWhenVisible = () => {
-      if (!document.hidden) {
-        setNow(Date.now());
-        reload();
-      }
+      if (!document.hidden) setNow(Date.now());
     };
     const interval = window.setInterval(refreshWhenVisible, 5000);
     window.addEventListener("focus", refreshWhenVisible);
@@ -195,7 +193,7 @@ export function IncidentDetail() {
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
-  }, [reload]);
+  }, []);
   useEffect(() => {
     const conversation = conversationRef.current;
     if (conversation) conversation.scrollTop = conversation.scrollHeight;

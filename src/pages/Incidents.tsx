@@ -15,7 +15,7 @@ export function Incidents() {
   const [status, setStatus] = useState<IncidentStatus>("OPEN");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const { data, error, loading, reload } = useAsync(() => api.incidents(status), [status]);
+  const { data, error, loading, reload } = useAsync(() => api.incidents(status), [status], { pollMs: 10000 });
   const exportParams = new URLSearchParams();
   if (from) exportParams.set("from", new Date(`${from}T00:00:00`).toISOString());
   if (to) exportParams.set("to", new Date(`${to}T23:59:59.999`).toISOString());
@@ -58,9 +58,11 @@ export function Incidents() {
         {exportRangeValid ? <a className="min-h-10 rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white" href={exportHref}>Exporter CSV{!from && !to ? " · tout" : ""}</a> : <span className="pb-2 text-xs text-slate-600">Renseignez les deux dates, ou laissez-les vides pour tout exporter.</span>}
       </form>}
 
+      {error && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Actualisation impossible : {error}</p>}
+
       {loading ? (
         <p className="text-slate-600">Chargement des incidents…</p>
-      ) : error ? (
+      ) : error && !data ? (
         <div className="rounded-lg bg-red-50 p-4 text-red-700">
           <p>{error}</p>
           <button className="mt-2 underline" onClick={reload}>
