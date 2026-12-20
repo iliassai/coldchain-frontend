@@ -9,7 +9,13 @@ import { RefrigeratorDetail } from "./pages/RefrigeratorDetail";
 
 function Protected() {
   const { user, loading } = useAuth();
-  if (loading) return <p className="p-8 text-slate-600">Chargement…</p>;
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
+        <p role="status" className="text-sm text-slate-600">Chargement de la session…</p>
+      </main>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return <Layout />;
 }

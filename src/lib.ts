@@ -1,6 +1,9 @@
-import type { Refrigerator, Role } from "./types";
+import type { IncidentKind, IncidentStatus, Refrigerator, Role } from "./types";
 
 export type FridgeStatus = "INACTIF" | "ALERTE" | "OK";
+
+const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const integerFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
 export function minutesSince(iso: string, now = Date.now()) {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
@@ -18,10 +21,34 @@ export function formatAge(iso: string | null, now = Date.now()) {
 
 export function formatDate(iso: string | null) {
   if (!iso) return "Date inconnue";
-  return new Date(iso).toLocaleString("fr-FR", {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Date inconnue";
+  return date.toLocaleString("fr-FR", {
     dateStyle: "short",
     timeStyle: "short",
   });
+}
+
+export function formatNumber(value: string | number | null | undefined, maximumFractionDigits = 2) {
+  if (value == null || value === "") return "—";
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(numeric)) return "—";
+  return (maximumFractionDigits === 0 ? integerFormat : numberFormat).format(numeric);
+}
+
+export function formatTemperature(value: string | number | null | undefined) {
+  if (value == null || value === "") return "Aucune mesure";
+  return `${formatNumber(value)} °C`;
+}
+
+export function formatHumidity(value: string | number | null | undefined) {
+  if (value == null || value === "") return "Humidité indisponible";
+  return `Humidité ${formatNumber(value)} %`;
+}
+
+export function formatTemperatureRange(min: string | number | null | undefined, max: string | number | null | undefined) {
+  if (min == null || max == null || min === "" || max === "") return "Plage non définie";
+  return `Plage autorisée ${formatNumber(min)}–${formatNumber(max)} °C`;
 }
 
 // Display-only: incidents and escalation stay authoritative in the backend.
@@ -31,10 +58,29 @@ export function refrigeratorStatus(fridge: Refrigerator): FridgeStatus {
   return "OK";
 }
 
+// Display-only freshness cue (no backend silence incident in scope).
+export function isReadingStale(measuredAt: string | null | undefined, now = Date.now()) {
+  if (!measuredAt) return true;
+  return minutesSince(measuredAt, now) >= 40;
+}
+
 export function canSeeHistory(role: Role | null | undefined) {
   return role === "CEO" || role === "ADMIN";
 }
 
 export function roleLabel(role: Role) {
   return { ADMIN: "Administrateur", TECH: "Technicien", MANAGER: "Responsable", CEO: "Direction" }[role];
+}
+
+export function incidentStatusLabel(status: IncidentStatus) {
+  return status === "OPEN" ? "En cours" : "Résolu";
+}
+
+export function incidentKindLabel(kind: IncidentKind) {
+  if (kind === "TEMPERATURE_OUT_OF_RANGE") return "Température hors plage";
+  return kind;
+}
+
+export function incidentCountLabel(count: number) {
+  return `${count} incident${count > 1 ? "s" : ""}`;
 }
