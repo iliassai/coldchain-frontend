@@ -37,16 +37,22 @@ export function RefrigeratorDetail() {
   const [to, setTo] = useState(initialRange.to);
   const [range, setRange] = useState(initialRange);
   const [rangeError, setRangeError] = useState<string | null>(null);
+  const [liveRange, setLiveRange] = useState(true);
 
   const fridge = useAsync(() => api.refrigerator(id), [id], { pollMs: 5000 });
   const history = useAsync(
     () => {
+      if (liveRange) {
+        const now = new Date();
+        const start = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        return api.measurementSummary(id, start.toISOString(), now.toISOString());
+      }
       const fromDate = new Date(range.from);
       const toDate = new Date(range.to);
       return api.measurementSummary(id, fromDate.toISOString(), toDate.toISOString());
     },
-    [id, range.from, range.to],
-    { pollMs: 15000 },
+    [id, range.from, range.to, liveRange],
+    { pollMs: 3000 },
   );
   const incidents = useAsync(() => (user?.role ? api.incidents("OPEN", id) : Promise.resolve(null)), [id, user?.role]);
 
@@ -80,6 +86,7 @@ export function RefrigeratorDetail() {
     }
     setRangeError(null);
     setRange({ from, to });
+    setLiveRange(false);
   }
 
   return (
@@ -224,7 +231,9 @@ export function RefrigeratorDetail() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-950">Historique des mesures</h2>
-            <p className="mt-1 text-sm text-slate-600">Température et humidité sur la période sélectionnée.</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {liveRange ? "Dernières 24 heures · actualisation automatique" : "Température et humidité sur la période sélectionnée."}
+            </p>
           </div>
           <form
             className="flex flex-wrap items-end gap-2"
@@ -268,6 +277,22 @@ export function RefrigeratorDetail() {
             <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
               Afficher
             </button>
+            {!liveRange && (
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                onClick={() => {
+                  const next = defaultRange();
+                  setFrom(next.from);
+                  setTo(next.to);
+                  setRange(next);
+                  setRangeError(null);
+                  setLiveRange(true);
+                }}
+              >
+                Suivre le direct
+              </button>
+            )}
           </form>
           <div className="flex flex-wrap items-center gap-2">
             {canSeeHistory(user?.role) && rangeValid && (

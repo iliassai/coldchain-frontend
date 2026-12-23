@@ -32,12 +32,18 @@ function deliveryLabel(notification: NotificationEvent) {
   return "Alerte envoyée";
 }
 
-function notificationState(notification: NotificationEvent | undefined, eligible: boolean) {
-  if (!notification) return eligible ? "Éligible · alerte à venir" : "Pas encore active";
+function notificationState(notification: NotificationEvent | undefined, eligible: boolean, incidentResolved: boolean) {
+  if (!notification) {
+    if (incidentResolved) return "Incident résolu avant l’escalade";
+    return eligible ? "Éligible · alerte à venir" : "Pas encore active";
+  }
   if (notification.delivery_status === "FAILED") return "Échec d’envoi";
-  if (notification.delivery_status === "CANCELLED") return "Alerte annulée";
   if (notification.acknowledgement_status === "ACKNOWLEDGED") return "Alerte acquittée";
   if (notification.acknowledgement_status === "MISSED") return "Acquittement manqué";
+  if (incidentResolved && ["PENDING", "CANCELLED", "NOT_SENT"].includes(notification.acknowledgement_status)) {
+    return "Non acquittée · incident résolu";
+  }
+  if (notification.delivery_status === "CANCELLED") return "Alerte annulée";
   if (notification.acknowledgement_status === "PENDING") return "En attente d’acquittement";
   if (notification.acknowledgement_status === "NOT_SENT") return "Notification planifiée";
   return "État inconnu";
@@ -271,7 +277,7 @@ export function IncidentDetail() {
     const latest = levelNotifications.at(-1);
     const eligible = now >= new Date(incident.started_at).getTime() + item.activeAfterHours * 60 * 60 * 1000;
     const missedCount = levelNotifications.filter((notification) => notification.acknowledgement_status === "MISSED").length;
-    const base = notificationState(latest, eligible);
+    const base = notificationState(latest, eligible, incident.status === "RESOLVED");
     const state = missedCount > 0 && latest?.acknowledgement_status === "PENDING"
       ? `${base} · ${missedCount} rappel${missedCount > 1 ? "s" : ""} manqué${missedCount > 1 ? "s" : ""}`
       : base;
@@ -362,7 +368,7 @@ export function IncidentDetail() {
               {operatorStates.map((item) => (
                 <div key={item.level} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3">
                   <p className="text-sm font-medium text-slate-900">{roleLabel(item.role)}</p>
-                  <p className={`text-xs ${item.latest?.acknowledgement_status === "PENDING" ? "font-semibold text-amber-800" : item.latest?.acknowledgement_status === "MISSED" || item.latest?.delivery_status === "FAILED" ? "font-semibold text-red-800" : "text-slate-600"}`}>
+                  <p className={`text-xs ${incident.status === "OPEN" && item.latest?.acknowledgement_status === "PENDING" ? "font-semibold text-amber-800" : item.latest?.acknowledgement_status === "MISSED" || item.latest?.delivery_status === "FAILED" ? "font-semibold text-red-800" : "text-slate-600"}`}>
                     {item.state}
                   </p>
                 </div>

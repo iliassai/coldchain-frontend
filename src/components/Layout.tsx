@@ -2,19 +2,10 @@ import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth-context";
 import { roleLabel } from "../lib";
+import { BrandLogo } from "./BrandLogo";
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `app-nav-link ${isActive ? "app-nav-link-active" : ""}`;
-
-function BrandMark() {
-  return (
-    <span className="app-brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7 3.5v17M17 3.5v17M3.5 7h17M3.5 17h17M4.8 4.8l14.4 14.4m0-14.4L4.8 19.2" />
-      </svg>
-    </span>
-  );
-}
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
@@ -53,8 +44,7 @@ export function Layout() {
       <a href="#contenu" className="skip-link">Aller au contenu</a>
       <aside className="app-sidebar">
         <a href="/" className="app-brand">
-          <BrandMark />
-          <span className="app-brand-copy"><strong>Cold Chain</strong><small>Surveillance thermique</small></span>
+          <BrandLogo />
         </a>
         <p className="app-nav-label">ESPACE DE TRAVAIL</p>
         <Navigation />
@@ -69,7 +59,7 @@ export function Layout() {
 
       <div className="app-main-column">
         <header className="app-mobile-header">
-          <a href="/" className="app-brand"><BrandMark /><span className="app-brand-copy"><strong>Cold Chain</strong><small>Surveillance thermique</small></span></a>
+          <a href="/" className="app-brand"><BrandLogo /></a>
           <button type="button" className="app-mobile-menu-button" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setOpenPath(menuOpen ? null : location.pathname)}>
             <span className="sr-only">{menuOpen ? "Fermer le menu" : "Ouvrir le menu"}</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{menuOpen ? <path d="m6 6 12 12M18 6 6 18"/> : <path d="M4 7h16M4 12h16M4 17h16"/>}</svg>

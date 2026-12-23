@@ -48,11 +48,7 @@
 .app-shell { min-height: 100vh; }
 .app-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; width: 250px; flex-direction: column; border-right: 1px solid var(--cc-line); background: var(--cc-surface); padding: 24px 16px 14px; }
 .app-brand { display: flex; min-width: 0; align-items: center; gap: 11px; color: var(--cc-ink); text-decoration: none; }
-.app-brand-mark { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #e3f2f3; color: #087e8b; }
-.app-brand-mark svg { width: 20px; height: 20px; }
-.app-brand-copy { display: grid; min-width: 0; line-height: 1.25; }
-.app-brand-copy strong { font-size: 15px; font-weight: 750; letter-spacing: -.02em; }
-.app-brand-copy small { margin-top: 3px; color: var(--cc-muted); font-size: 11px; }
+.app-brand-image { display: block; width: 156px; max-width: 100%; height: auto; flex: 0 1 auto; }
 .app-nav-label { margin: 39px 10px 10px; color: #87939f; font-size: 10px; font-weight: 750; letter-spacing: .12em; }
 .app-nav { display: grid; gap: 5px; }
 .app-nav-link { display: flex; min-height: 43px; align-items: center; gap: 11px; border-radius: 8px; padding: 10px 11px; color: #536373; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
@@ -85,10 +81,9 @@
 .surface-panel-title { color: var(--cc-ink); font-size: 14px; font-weight: 700; letter-spacing: -.015em; }
 
 .login-shell { display: grid; min-height: 100vh; grid-template-columns: minmax(280px, .9fr) minmax(360px, 1.1fr); background: #fff; }
-.login-aside { display: flex; flex-direction: column; justify-content: space-between; background: #102d3c; padding: clamp(30px, 5vw, 72px); color: #f7fbfc; }
+.login-aside { display: flex; flex-direction: column; justify-content: space-between; background-color: #102d3c; background-image: linear-gradient(90deg, rgb(10 35 49 / 92%) 0%, rgb(10 35 49 / 78%) 50%, rgb(10 35 49 / 48%) 100%), linear-gradient(0deg, rgb(8 28 42 / 66%) 0%, transparent 52%), url("/images/medical-cold-storage.jpeg"); background-position: center, center, center 48%; background-size: cover; padding: clamp(30px, 5vw, 72px); color: #f7fbfc; }
 .login-aside .app-brand { color: #fff; }
-.login-aside .app-brand-copy small { color: #bbd0d6; }
-.login-aside .app-brand-mark { background: #234958; color: #a9e0e3; }
+.login-aside .app-brand-image { width: min(100%, 220px); }
 .login-message { max-width: 440px; padding: 52px 0; }
 .login-message h2 { margin: 0; font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -.05em; line-height: 1.12; }
 .login-message p { max-width: 350px; margin: 18px 0 0; color: #c4d4d8; font-size: 15px; line-height: 1.7; }
@@ -247,10 +242,11 @@
   .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
   .app-content { padding: 22px 16px 40px; }
   .login-shell { grid-template-columns: 1fr; }
-  .login-aside { min-height: 190px; padding: 22px 24px; }
+  .login-aside { min-height: 104px; flex-direction: row; align-items: center; justify-content: flex-start; padding: 20px 24px; }
   .login-message { display: none; }
-  .login-footer { margin-top: 30px; }
-  .login-main { align-items: start; padding-top: 42px; }
+  .login-footer { display: none; }
+  .login-aside .app-brand-image { width: min(100%, 180px); }
+  .login-main { min-height: calc(100dvh - 104px); align-items: start; padding: clamp(32px, 8vh, 56px) 24px 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

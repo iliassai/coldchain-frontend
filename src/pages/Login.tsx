@@ -2,16 +2,13 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth-context";
+import { BrandLogo } from "../components/BrandLogo";
 
 function loginErrorMessage(reason: unknown) {
   const raw = reason instanceof Error ? reason.message : "Connexion impossible.";
   if (raw === "Invalid email or password.") return "Adresse e-mail ou mot de passe invalide.";
   if (raw === "Request failed") return "Connexion impossible. Vérifiez votre connexion.";
   return raw || "Connexion impossible.";
-}
-
-function BrandMark() {
-  return <span className="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M7 3.5v17M17 3.5v17M3.5 7h17M3.5 17h17M4.8 4.8l14.4 14.4m0-14.4L4.8 19.2" /></svg></span>;
 }
 
 export function Login() {
@@ -42,7 +39,7 @@ export function Login() {
   return (
     <main className="login-shell">
       <aside className="login-aside" aria-label="Cold Chain">
-        <a href="/" className="app-brand"><BrandMark /><span className="app-brand-copy"><strong>Cold Chain</strong><small>Surveillance thermique</small></span></a>
+        <a href="/" className="app-brand"><BrandLogo light /></a>
         <div className="login-message">
           <h2>La chaîne du froid, sous contrôle.</h2>
           <p>Suivez vos équipements, repérez les écarts et coordonnez les interventions depuis un seul espace.</p>
