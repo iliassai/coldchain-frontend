@@ -54,6 +54,7 @@ function ActionPanel({
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState<"ack" | "comment" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const acknowledgedByMe = notification.acknowledgements.some((item) => item.user.id === user?.id);
   const canAcknowledge =
     notification.acknowledgement_status === "PENDING" &&
@@ -64,8 +65,10 @@ function ActionPanel({
   async function run(kind: "ack" | "comment", action: () => Promise<unknown>) {
     setBusy(kind);
     setError(null);
+    setSuccess(null);
     try {
       await action();
+      setSuccess(kind === "ack" ? "Alerte acquittée. Vous pouvez maintenant écrire à l’équipe." : "Message envoyé à l’équipe.");
       onDone();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Action impossible.");
@@ -75,34 +78,26 @@ function ActionPanel({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold text-slate-900">Votre prise en charge · {roleLabel(notification.recipient.role)} (niveau {notification.escalation_level})</p>
-          <p className="mt-1 text-xs text-slate-600">
-            {acknowledgedByMe
-              ? "Vous avez acquitté cette alerte."
-              : "Acquittez l’alerte pour confirmer la prise en charge."}
-          </p>
+    <div className="incident-composer">
+      <div className="incident-composer-context">
+        <div className="incident-composer-status">
+          <span className={`incident-composer-check ${acknowledgedByMe ? "is-complete" : ""}`} aria-hidden="true">{acknowledgedByMe ? "✓" : "1"}</span>
+          <div>
+            <p className="incident-composer-title">{acknowledgedByMe ? "Vous avez pris en charge l’alerte" : "Confirmez votre prise en charge"}</p>
+            <p className="incident-composer-hint">{roleLabel(notification.recipient.role)} · Niveau {notification.escalation_level} · l’escalade continue jusqu’à la résolution.</p>
+          </div>
         </div>
         <button
           type="button"
           disabled={!canAcknowledge || busy !== null}
           onClick={() => run("ack", () => api.acknowledge(notification.id))}
-          className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-60 ${
-            acknowledgedByMe
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "bg-slate-900 text-white hover:bg-slate-800"
-          }`}
+          className={`ack-button ${acknowledgedByMe ? "ack-button-complete" : ""}`}
         >
-          {busy === "ack" ? "Acquittement…" : acknowledgedByMe ? "Alerte acquittée" : "Acquitter l’alerte"}
+          {busy === "ack" ? "Confirmation…" : acknowledgedByMe ? "Prise en charge confirmée" : "Acquitter l’alerte"}
         </button>
       </div>
-      <p className="text-xs text-slate-600">
-        L’acquittement confirme votre prise en charge. Les rappels et l’escalade continuent jusqu’à la résolution de l’incident.
-      </p>
       <form
-        className="flex flex-col gap-2 sm:flex-row"
+        className="incident-message-form"
         onSubmit={(event) => {
           event.preventDefault();
           if (!acknowledgedByMe || !body.trim() || busy) return;
@@ -114,26 +109,29 @@ function ActionPanel({
       >
         <label className="min-w-0 flex-1">
           <span className="sr-only">Votre commentaire</span>
-          <input
+          <textarea
             id="incident-comment"
             name="comment"
             autoComplete="off"
+            rows={1}
             value={body}
             onChange={(event) => setBody(event.target.value)}
             disabled={!acknowledgedByMe || busy !== null}
-            placeholder={acknowledgedByMe ? "Écrire un message à l’équipe…" : "Acquittez l’alerte pour écrire un message"}
-            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700 disabled:bg-slate-100 disabled:text-slate-500"
+            placeholder={acknowledgedByMe ? "Écrire un message à l’équipe…" : "Acquittez l’alerte pour activer les messages"}
+            className="incident-message-input"
           />
         </label>
         <button
           type="submit"
           disabled={!acknowledgedByMe || busy !== null || !body.trim()}
-          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="incident-send-button"
+          aria-label="Envoyer le message"
         >
-          {busy === "comment" ? "Envoi…" : "Envoyer"}
+          {busy === "comment" ? "Envoi…" : <><span>Envoyer</span><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m17 3-5.2 14-2.9-6.1L3 8l14-5Z"/><path d="m8.9 10.9 4-4"/></svg></>}
         </button>
       </form>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="composer-feedback composer-error">{error}</p>}
+      {success && <p role="status" className="composer-feedback composer-success">{success}</p>}
     </div>
   );
 }
@@ -295,27 +293,21 @@ export function IncidentDetail() {
   return (
     <section className="mx-auto max-w-6xl space-y-4 pb-6 lg:flex lg:min-h-[calc(100dvh-8rem)] lg:flex-col lg:gap-4 lg:space-y-0">
       {error && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Actualisation impossible : {error}</p>}
-      <header>
+      <header className="incident-detail-heading">
         <Link to="/incidents" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
           ← Tous les incidents
         </Link>
-        <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+        <div className="page-heading mt-2">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">{incidentKindLabel(incident.kind)}</h1>
-            <p className="mt-1 text-sm text-slate-600">{incident.refrigerator.name}</p>
+            <p className="page-eyebrow">Détail de l’incident</p>
+            <h1 className="page-title">{incidentKindLabel(incident.kind)}</h1>
+            <p className="page-description">{incident.refrigerator.name} · Ouvert {formatAge(incident.started_at)}</p>
           </div>
           <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${status === "OPEN" ? "border-red-200 bg-red-100 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
             {status === "OPEN" ? "En cours" : "Résolu"}
           </span>
         </div>
       </header>
-
-      {myNotification && status === "OPEN" && (
-        <section aria-label="Action requise" className="rounded-xl border border-slate-300 bg-white p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">Action requise</p>
-          <ActionPanel key={myNotification.id} notification={myNotification} onDone={reload} />
-        </section>
-      )}
 
       <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
         <div className="space-y-4 lg:min-h-0">
@@ -366,15 +358,18 @@ export function IncidentDetail() {
           </section>
         </div>
 
-        <section aria-labelledby="conversation-heading" className="flex min-h-[28rem] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-4 py-3">
-            <h2 id="conversation-heading" className="text-sm font-semibold text-slate-950">Journal de l’incident</h2>
-            <p className="mt-1 text-xs text-slate-600">Notifications, acquittements et commentaires de l’équipe.</p>
+        <section aria-labelledby="conversation-heading" className="conversation-panel">
+          <div className="conversation-header">
+            <div>
+              <h2 id="conversation-heading" className="text-sm font-semibold text-slate-950">Activité de l’incident</h2>
+              <p className="mt-1 text-xs text-slate-600">Échanges et suivi des notifications</p>
+            </div>
+            <span className="conversation-live"><span aria-hidden="true" />Actualisation en direct</span>
           </div>
           {activity.length === 0 ? (
             <div className="flex min-h-0 flex-1 items-center justify-center p-5 text-sm text-slate-600">Aucune activité pour le moment.</div>
           ) : (
-            <ol ref={conversationRef} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Activité de l’incident" className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+            <ol ref={conversationRef} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Activité de l’incident" className="conversation-feed">
               {activity.map((event, index) => (
                 <li key={`${event.type}-${event.occurred_at}-${index}`}>
                   <EventRow event={event} userId={user.id} />
@@ -382,12 +377,12 @@ export function IncidentDetail() {
               ))}
             </ol>
           )}
-          <div className="border-t border-slate-200 bg-slate-50/80 p-4">
+          <div className="conversation-footer">
             {myNotification && status === "OPEN" ? (
-              <p className="text-sm text-slate-600">Utilisez le panneau « Action requise » en haut de la page pour acquitter ou commenter.</p>
+              <ActionPanel key={myNotification.id} notification={myNotification} onDone={reload} />
             ) : (
-              <p className="text-sm text-slate-600">
-                {status === "RESOLVED" ? "Incident résolu · journal en lecture seule." : "Aucune action ne vous est attribuée pour le moment."}
+              <p className="conversation-readonly">
+                {status === "RESOLVED" ? "Cet incident est résolu. Le fil de discussion reste consultable." : "Aucune notification ne vous est attribuée pour le moment."}
               </p>
             )}
           </div>

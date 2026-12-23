@@ -89,10 +89,11 @@ export function RefrigeratorDetail() {
         <Link to="/" className="inline-flex min-h-11 items-center text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-2 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
           ← Tous les réfrigérateurs
         </Link>
-        <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div className="page-heading mt-2">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-950">{item.name}</h1>
-            <p className="mt-1 text-sm text-slate-600">{item.location || "Sans emplacement"}</p>
+            <p className="page-eyebrow">Fiche équipement</p>
+            <h1 className="page-title">{item.name}</h1>
+            <p className="page-description">{item.location || "Emplacement non renseigné"}</p>
           </div>
           <div className="flex items-center gap-2">
             {fridge.refreshing && <span className="text-xs text-slate-500" aria-live="polite">Actualisation…</span>}

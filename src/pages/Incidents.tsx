@@ -29,10 +29,11 @@ export function Incidents() {
 
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="page-heading">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">Incidents</h1>
-          <p className="mt-1 text-sm text-slate-600">Suivi des alertes de température.</p>
+          <p className="page-eyebrow">Centre d’intervention</p>
+          <h1 className="page-title">Incidents</h1>
+          <p className="page-description">Suivi des alertes et coordination des interventions.</p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="Filtres d'incidents">
           <button type="button" aria-pressed={status === "OPEN"} className={tabClass(status === "OPEN")} onClick={() => setStatus("OPEN")}>
@@ -56,7 +57,7 @@ export function Incidents() {
       </div>
 
       {canSeeHistory(user?.role) && (
-        <form className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4" onSubmit={(event) => event.preventDefault()}>
+        <form className="incident-export mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4" onSubmit={(event) => event.preventDefault()}>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-slate-900">Exporter les incidents</p>
             <p className="mt-0.5 text-xs text-slate-600">Laissez les dates vides pour tout exporter, ou renseignez les deux dates.</p>
@@ -117,7 +118,7 @@ export function Incidents() {
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
+          <div className="incident-table-wrap hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
