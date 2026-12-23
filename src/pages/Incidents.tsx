@@ -24,7 +24,7 @@ export function Incidents() {
   if (from) exportParams.set("from", new Date(`${from}T00:00:00`).toISOString());
   if (to) exportParams.set("to", new Date(`${to}T23:59:59.999`).toISOString());
   const query = exportParams.toString();
-  const exportHref = `/api/v1/exports/incidents.csv${query ? `?${query}` : ""}`;
+  const exportHref = `/api/v1/exports/incidents.zip${query ? `?${query}` : ""}`;
   const exportRangeValid = Boolean(from) === Boolean(to);
 
   return (
@@ -72,7 +72,7 @@ export function Incidents() {
           </label>
           {exportRangeValid ? (
             <a className="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" href={exportHref}>
-              Exporter CSV{!from && !to ? " (tout)" : ""}
+              Télécharger le dossier ZIP{!from && !to ? " (tout)" : ""}
             </a>
           ) : (
             <p role="status" className="pb-2 text-xs text-amber-800">Renseignez les deux dates, ou laissez-les vides pour tout exporter.</p>

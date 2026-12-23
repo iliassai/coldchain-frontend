@@ -303,15 +303,24 @@ export function IncidentDetail() {
             <h1 className="page-title">{incidentKindLabel(incident.kind)}</h1>
             <p className="page-description">{incident.refrigerator.name} · Ouvert {formatAge(incident.started_at)}</p>
           </div>
-          <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${status === "OPEN" ? "border-red-200 bg-red-100 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
-            {status === "OPEN" ? "En cours" : "Résolu"}
-          </span>
+          <div className="flex items-center gap-2">
+            <button type="button" className="print-report-button" onClick={() => window.print()}>Imprimer le rapport</button>
+            <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold ${status === "OPEN" ? "border-red-200 bg-red-100 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+              {status === "OPEN" ? "En cours" : "Résolu"}
+            </span>
+          </div>
         </div>
       </header>
 
+      <div className="incident-print-heading">
+        <p>Cold Chain · Rapport d’incident</p>
+        <h2>{incidentKindLabel(incident.kind)} — {incident.refrigerator.name}</h2>
+        <span>Référence {incident.id} · Généré le {new Date().toLocaleString("fr-FR")}</span>
+      </div>
+
       <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
         <div className="space-y-4 lg:min-h-0">
-          <section aria-label="Résumé de l’incident" className="grid overflow-hidden rounded-xl border border-slate-200 bg-white sm:grid-cols-3 lg:grid-cols-1">
+          <section aria-label="Résumé de l’incident" className="incident-summary grid overflow-hidden rounded-xl border border-slate-200 bg-white sm:grid-cols-3 lg:grid-cols-1">
             <div className="p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">Dernière température</p>
               <p className="mt-2 text-xl font-bold tabular-nums text-slate-950">{currentReading ? formatTemperature(currentReading.temperature) : "Aucune mesure"}</p>
@@ -333,14 +342,18 @@ export function IncidentDetail() {
                 {threshold ? `Plage autorisée ${formatNumber(threshold.min_temperature)}–${formatNumber(threshold.max_temperature)} °C` : "Seuil non disponible"}
               </p>
               {incident.minimum_temperature != null && incident.maximum_temperature != null && (
-                <p className="mt-2 text-xs font-medium text-slate-700">
-                  Extrêmes observés : min. {formatNumber(incident.minimum_temperature)} °C · max. {formatNumber(incident.maximum_temperature)} °C
-                </p>
+                <div className="incident-extremes">
+                  <p className="incident-extremes-label">Extrêmes observés</p>
+                  <div className="incident-extremes-values">
+                    <div><span>Minimum</span><strong>{formatNumber(incident.minimum_temperature)} °C</strong></div>
+                    <div><span>Maximum</span><strong>{formatNumber(incident.maximum_temperature)} °C</strong></div>
+                  </div>
+                </div>
               )}
             </div>
           </section>
 
-          <section aria-labelledby="escalation-heading" className="rounded-xl border border-slate-200 bg-white">
+          <section aria-labelledby="escalation-heading" className="incident-followup rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-4 py-3">
               <h2 id="escalation-heading" className="text-base font-semibold text-slate-950">Suivi des opérateurs</h2>
               <p className="mt-1 text-xs text-slate-600">Technicien immédiat · Responsable après 1 h · Direction après 2 h</p>

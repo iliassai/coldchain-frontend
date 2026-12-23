@@ -104,7 +104,7 @@
 .login-submit { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; margin-top: 25px; border: 0; border-radius: 8px; background: #087e8b; color: #fff; font-size: 13px; font-weight: 700; transition: background-color 160ms ease; }
 .login-submit:hover { background: #086873; }
 
-.conversation-panel { display: flex; min-height: 28rem; height: 100%; flex-direction: column; overflow: hidden; border: 1px solid var(--cc-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px #192b3a05; }
+.conversation-panel { display: flex; min-height: 0; height: clamp(28rem, calc(100dvh - 19rem), 43rem); flex-direction: column; overflow: hidden; border: 1px solid var(--cc-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px #192b3a05; }
 .conversation-header { display: flex; min-height: 67px; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--cc-line); padding: 13px 18px; }
 .conversation-live { display: inline-flex; align-items: center; gap: 7px; color: #637584; font-size: 10px; font-weight: 600; white-space: nowrap; }
 .conversation-live span { width: 7px; height: 7px; border-radius: 50%; background: #28a373; box-shadow: 0 0 0 3px #28a3731c; }
@@ -172,13 +172,22 @@
 .conversation-feed li > div > div[class*="bg-teal-700"] { background: #087e8b; }
 .conversation-feed li > div > div[class*="bg-teal-100"] { background: #e5f3f1; }
 .conversation-feed li > div > div[class*="bg-slate-100"] { background: #f1f4f6; }
+.print-report-button { display: inline-flex; min-height: 40px; align-items: center; border: 1px solid #cbd5dd; border-radius: 7px; background: #fff; padding: 0 12px; color: #2c4153; font-size: 12px; font-weight: 650; }
+.print-report-button:hover { background: #f5f7f9; }
+.incident-print-heading { display: none; }
+.incident-extremes { margin-top: 10px; border-top: 1px solid #e6ebef; padding-top: 8px; }
+.incident-extremes-label { margin: 0; color: #687887; font-size: 10px; font-weight: 650; }
+.incident-extremes-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.incident-extremes-values > div { display: grid; min-width: 0; gap: 2px; }
+.incident-extremes-values span { color: #778592; font-size: 10px; }
+.incident-extremes-values strong { color: #34495a; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 @media (max-width: 600px) {
   .overview-stats { grid-template-columns: 1fr; gap: 8px; margin-bottom: 24px; }
   .overview-stat { min-height: 82px; }
   .fridge-grid { grid-template-columns: 1fr; gap: 10px; }
   .section-heading { align-items: flex-start; flex-direction: column; }
-  .conversation-panel { min-height: 24rem; }
+  .conversation-panel { height: clamp(25rem, 62dvh, 38rem); min-height: 25rem; }
   .conversation-header { padding: 12px 14px; }
   .conversation-feed { padding: 14px; }
   .conversation-footer { padding: 12px; }
@@ -186,6 +195,38 @@
   .ack-button { width: 100%; }
   .incident-message-form { align-items: stretch; flex-direction: column; }
   .incident-send-button { min-height: 42px; width: 100%; }
+}
+
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  html, body, .app-shell, .app-main-column { min-width: 0 !important; min-height: 0 !important; background: #fff !important; }
+  .app-sidebar, .app-mobile-header, .app-mobile-navigation, .incident-detail-heading > a, .print-report-button, .conversation-live, .conversation-footer { display: none !important; }
+  .app-main-column { margin: 0 !important; }
+  .app-content { width: 100% !important; padding: 0 !important; }
+  .incident-detail-heading { margin-bottom: 14px !important; }
+  .incident-print-heading { display: block; margin: 18px 0; border-bottom: 2px solid #183447; padding-bottom: 12px; }
+  .incident-print-heading p { margin: 0 0 5px; color: #526474; font-size: 9pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .incident-print-heading h2 { margin: 0; color: #152536; font-size: 18pt; }
+  .incident-print-heading span { display: block; margin-top: 6px; color: #526474; font-size: 8pt; }
+  .incident-detail-heading .page-heading { margin-top: 0 !important; }
+  .incident-detail-heading .page-title { font-size: 16pt; }
+  .incident-detail-heading .page-description { font-size: 9pt; }
+  .incident-detail-heading .page-eyebrow { display: none; }
+  .incident-detail-heading .page-heading > div:first-child { display: none; }
+  .incident-detail-heading .page-heading > div:last-child { display: none; }
+  .incident-detail-heading { display: none !important; }
+  .incident-print-heading { margin-top: 0; }
+  .incident-detail-heading ~ .grid { display: block !important; }
+  .incident-summary { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; margin-bottom: 10px; }
+  .incident-summary > div { border: 0 !important; border-right: 1px solid #d7dfe5 !important; padding: 9px !important; }
+  .incident-summary > div:last-child { border-right: 0 !important; }
+  .incident-followup { margin-bottom: 12px; border-radius: 0 !important; box-shadow: none !important; }
+  .incident-detail-heading ~ .grid > section.conversation-panel { display: flex; height: auto !important; min-height: 0 !important; overflow: visible !important; border-radius: 0; box-shadow: none; }
+  .conversation-header { min-height: 0; padding: 8px 0; }
+  .conversation-feed { display: flex !important; max-height: none !important; overflow: visible !important; padding: 10px 0 !important; }
+  .conversation-feed > li { break-inside: avoid; page-break-inside: avoid; }
+  .app-content section { break-inside: auto; }
+  a { color: inherit !important; text-decoration: none !important; }
 }
 
 @media (min-width: 601px) and (max-width: 1020px) {
@@ -214,4 +255,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@media print {
+  .conversation-panel { height: auto !important; min-height: 0 !important; }
+  .conversation-feed { max-height: none !important; }
+  .conversation-panel, .incident-summary, .incident-followup { break-inside: auto; }
 }
