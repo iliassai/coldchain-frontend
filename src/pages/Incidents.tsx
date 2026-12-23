@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth-context";
 import { canSeeHistory, formatDate, incidentKindLabel, incidentStatusLabel } from "../lib";
-import type { IncidentStatus } from "../types";
+import type { IncidentKind, IncidentStatus } from "../types";
 import { useAsync } from "../useAsync";
 
 function tabClass(active: boolean) {
@@ -17,14 +17,20 @@ function tabClass(active: boolean) {
 export function Incidents() {
   const { user } = useAuth();
   const [status, setStatus] = useState<IncidentStatus>("OPEN");
+  const [kind, setKind] = useState<IncidentKind | "">("");
+  const [refrigeratorId, setRefrigeratorId] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const { data, error, loading, refreshing, reload } = useAsync(() => api.incidents(status), [status], { pollMs: 10000 });
+  const { data: refrigerators } = useAsync(() => api.refrigerators(), [], { pollMs: 60000 });
   const exportParams = new URLSearchParams();
+  exportParams.set("status", status);
+  if (kind) exportParams.set("kind", kind);
+  if (refrigeratorId) exportParams.set("refrigerator", refrigeratorId);
   if (from) exportParams.set("from", new Date(`${from}T00:00:00`).toISOString());
   if (to) exportParams.set("to", new Date(`${to}T23:59:59.999`).toISOString());
   const query = exportParams.toString();
-  const exportHref = `/api/v1/exports/incidents.zip${query ? `?${query}` : ""}`;
+  const exportHref = `/api/v1/exports/incidents.csv${query ? `?${query}` : ""}`;
   const exportRangeValid = Boolean(from) === Boolean(to);
 
   return (
@@ -60,8 +66,22 @@ export function Incidents() {
         <form className="incident-export mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4" onSubmit={(event) => event.preventDefault()}>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-slate-900">Exporter les incidents</p>
-            <p className="mt-0.5 text-xs text-slate-600">Laissez les dates vides pour tout exporter, ou renseignez les deux dates.</p>
+            <p className="mt-0.5 text-xs text-slate-600">Export simple avec les filtres sélectionnés.</p>
           </div>
+          <label className="grid gap-1 text-xs font-medium text-slate-700">
+            Type
+            <select value={kind} onChange={(event) => setKind(event.target.value as IncidentKind | "")} className="min-h-11 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700">
+              <option value="">Tous</option>
+              <option value="TEMPERATURE_OUT_OF_RANGE">Température hors plage</option>
+            </select>
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-slate-700">
+            Réfrigérateur
+            <select value={refrigeratorId} onChange={(event) => setRefrigeratorId(event.target.value)} className="min-h-11 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700">
+              <option value="">Tous</option>
+              {refrigerators?.results.map((refrigerator) => <option key={refrigerator.id} value={refrigerator.id}>{refrigerator.name}</option>)}
+            </select>
+          </label>
           <label className="grid gap-1 text-xs font-medium text-slate-700">
             Du
             <input type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} className="min-h-11 rounded-md border border-slate-300 px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-700" />
@@ -72,7 +92,7 @@ export function Incidents() {
           </label>
           {exportRangeValid ? (
             <a className="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700" href={exportHref}>
-              Télécharger le dossier ZIP{!from && !to ? " (tout)" : ""}
+              Exporter CSV{!from && !to ? " (tout)" : ""}
             </a>
           ) : (
             <p role="status" className="pb-2 text-xs text-amber-800">Renseignez les deux dates, ou laissez-les vides pour tout exporter.</p>
