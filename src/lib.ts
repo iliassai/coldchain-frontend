@@ -65,7 +65,7 @@ export function isReadingStale(measuredAt: string | null | undefined, now = Date
 }
 
 export function canSeeHistory(role: Role | null | undefined) {
-  return role === "CEO" || role === "ADMIN";
+  return role === "TECH" || role === "MANAGER" || role === "CEO";
 }
 
 export function roleLabel(role: Role) {

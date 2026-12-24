@@ -67,6 +67,7 @@ export interface MeasurementSummary {
 
 export type IncidentKind = "TEMPERATURE_OUT_OF_RANGE";
 export type IncidentStatus = "OPEN" | "RESOLVED";
+export type IncidentStatusFilter = IncidentStatus | "ALL";
 
 export interface Incident {
   id: string;

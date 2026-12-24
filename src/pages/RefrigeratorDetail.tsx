@@ -54,7 +54,7 @@ export function RefrigeratorDetail() {
     [id, range.from, range.to, liveRange],
     { pollMs: 3000 },
   );
-  const incidents = useAsync(() => (user?.role ? api.incidents("OPEN", id) : Promise.resolve(null)), [id, user?.role]);
+  const incidents = useAsync(() => (user?.role ? api.incidents("OPEN", { refrigeratorId: id }) : Promise.resolve(null)), [id, user?.role]);
 
   if (fridge.loading) return <p className="text-sm text-slate-600">Chargement du réfrigérateur…</p>;
   if (fridge.error && !fridge.data) return <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{fridge.error}</p>;

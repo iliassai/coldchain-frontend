@@ -2,6 +2,7 @@ import type {
   Comment,
   Incident,
   IncidentStatus,
+  IncidentStatusFilter,
   Page,
   MeasurementSummary,
   Refrigerator,
@@ -92,9 +93,12 @@ export const api = {
     return request<MeasurementSummary>(`/refrigerators/${id}/measurements/summary/?${params}`);
   },
 
-  incidents: (status: IncidentStatus, refrigeratorId?: string) => {
-    const params = new URLSearchParams({ status, page_size: "100" });
-    if (refrigeratorId) params.set("refrigerator", refrigeratorId);
+  incidents: (status: IncidentStatusFilter, filters: { kind?: string; refrigeratorId?: string; from?: string; to?: string } = {}, page = 1) => {
+    const params = new URLSearchParams({ status, page_size: "100", page: String(page) });
+    if (filters.kind) params.set("kind", filters.kind);
+    if (filters.refrigeratorId) params.set("refrigerator", filters.refrigeratorId);
+    if (filters.from) params.set("from", filters.from);
+    if (filters.to) params.set("to", filters.to);
     return request<Page<Incident>>(`/incidents/?${params}`);
   },
   incident: (id: string) => request<Incident>(`/incidents/${id}/`),
