@@ -60,7 +60,7 @@ export function Incidents() {
           {history && <button type="button" aria-pressed={status === "ALL"} className={tabClass(status === "ALL")} onClick={() => setStatus("ALL")}>Tous</button>}
           <button type="button" aria-pressed={status === "OPEN"} className={tabClass(status === "OPEN")} onClick={() => setStatus("OPEN")}>Ouverts</button>
           {history && <button type="button" aria-pressed={status === "RESOLVED"} className={tabClass(status === "RESOLVED")} onClick={() => setStatus("RESOLVED")}>Clôturés</button>}
-          <button type="button" className="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-60" onClick={reload} disabled={refreshing} aria-busy={refreshing}>{refreshing ? "Actualisation…" : "Actualiser"}</button>
+          <button type="button" className="inline-flex min-h-11 w-28 items-center justify-center rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-wait" onClick={reload} disabled={refreshing} aria-busy={refreshing} aria-label={refreshing ? "Actualisation en cours" : "Actualiser"}>Actualiser</button>
         </div>
       </div>
 
