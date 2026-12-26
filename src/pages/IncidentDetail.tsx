@@ -133,7 +133,7 @@ function ActionPanel({
           className="incident-send-button"
           aria-label="Envoyer le message"
         >
-          {busy === "comment" ? "Envoi…" : <><span>Envoyer</span><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="m17 3-5.2 14-2.9-6.1L3 8l14-5Z"/><path d="m8.9 10.9 4-4"/></svg></>}
+          {busy === "comment" ? "Envoi…" : "Envoyer"}
         </button>
       </form>
       {error && <p role="alert" className="composer-feedback composer-error">{error}</p>}

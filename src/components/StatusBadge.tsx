@@ -15,7 +15,6 @@ const labels: Record<FridgeStatus, string> = {
 export function StatusBadge({ status }: { status: FridgeStatus }) {
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${styles[status]}`}>
-      <span aria-hidden="true" className="mr-1.5 size-1.5 rounded-full bg-current opacity-80" />
       {labels[status]}
     </span>
   );

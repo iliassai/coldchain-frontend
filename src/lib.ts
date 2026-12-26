@@ -4,6 +4,15 @@ export type FridgeStatus = "INACTIF" | "ALERTE" | "OK";
 
 const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 const integerFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const preciseDateTimeFormat = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
 
 export function minutesSince(iso: string, now = Date.now()) {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
@@ -27,6 +36,13 @@ export function formatDate(iso: string | null) {
     dateStyle: "short",
     timeStyle: "short",
   });
+}
+
+export function formatPreciseDateTime(iso: string | null) {
+  if (!iso) return "Date inconnue";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Date inconnue";
+  return preciseDateTimeFormat.format(date);
 }
 
 export function formatNumber(value: string | number | null | undefined, maximumFractionDigits = 2) {

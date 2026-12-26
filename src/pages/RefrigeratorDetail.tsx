@@ -10,6 +10,7 @@ import {
   formatDate,
   formatHumidity,
   formatNumber,
+  formatPreciseDateTime,
   formatTemperature,
   formatTemperatureRange,
   incidentCountLabel,
@@ -54,7 +55,11 @@ export function RefrigeratorDetail() {
     [id, range.from, range.to, liveRange],
     { pollMs: 3000 },
   );
-  const incidents = useAsync(() => (user?.role ? api.incidents("OPEN", { refrigeratorId: id }) : Promise.resolve(null)), [id, user?.role]);
+  const incidents = useAsync(
+    () => (user?.role ? api.incidents("OPEN", { refrigeratorId: id }) : Promise.resolve(null)),
+    [id, user?.role],
+    { pollMs: 5000 },
+  );
 
   if (fridge.loading) return <p className="text-sm text-slate-600">Chargement du réfrigérateur…</p>;
   if (fridge.error && !fridge.data) return <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{fridge.error}</p>;
@@ -109,50 +114,49 @@ export function RefrigeratorDetail() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-sm font-medium text-slate-600">Dernière mesure</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-slate-950">
-            {item.latest_reading ? formatTemperature(item.latest_reading.temperature) : "Aucune mesure"}
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {formatHumidity(item.latest_reading?.humidity ?? null)}
-            <span className="text-slate-400"> · </span>
-            {formatAge(item.latest_reading?.measured_at ?? null)}
-          </p>
+      <section aria-label="Résumé de surveillance" className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="grid sm:grid-cols-2">
+          <div className="p-4 sm:p-5">
+            <h2 className="text-sm font-semibold text-slate-600">Dernière mesure</h2>
+            <p className="mt-2 text-3xl font-bold tabular-nums text-slate-950">
+              {item.latest_reading ? formatTemperature(item.latest_reading.temperature) : "Aucune mesure"}
+            </p>
+            <p className="mt-1 text-sm text-slate-600">
+              {formatHumidity(item.latest_reading?.humidity ?? null)}
+              <span className="text-slate-400"> · </span>
+              {formatAge(item.latest_reading?.measured_at ?? null)}
+            </p>
+            {item.latest_reading && (
+              <p className="mt-2 text-sm text-slate-600">
+                Mesurée le{" "}
+                <time
+                  className="font-medium tabular-nums text-slate-700"
+                  dateTime={item.latest_reading.measured_at}
+                >
+                  {formatPreciseDateTime(item.latest_reading.measured_at)}
+                </time>
+              </p>
+            )}
+          </div>
+          <div className="border-t border-slate-200 p-4 sm:border-l sm:border-t-0 sm:p-5">
+            <h2 className="text-sm font-semibold text-slate-600">Plage autorisée</h2>
+            <p className="mt-2 text-2xl font-bold tabular-nums text-slate-950">
+              {threshold ? `${formatNumber(threshold.min_temperature)}–${formatNumber(threshold.max_temperature)} °C` : "Non définie"}
+            </p>
+            <p className="mt-2 text-sm text-slate-600">
+              {threshold ? `Active depuis le ${formatDate(threshold.effective_from)}` : "Aucune plage configurée"}
+            </p>
+          </div>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-sm font-medium text-slate-600">Plage autorisée</p>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-slate-950">
-            {threshold ? `${formatNumber(threshold.min_temperature)}–${formatNumber(threshold.max_temperature)} °C` : "Non définie"}
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {threshold ? `Active depuis le ${formatDate(threshold.effective_from)}` : "Aucune plage configurée"}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-sm font-medium text-slate-600">Incidents ouverts</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-slate-950">{item.open_incident_count}</p>
-          <p className="mt-1 text-sm text-slate-600">
-            {item.open_incident_count > 0 ? "Une action opérateur peut être nécessaire." : "Aucun incident ouvert en ce moment."}
-          </p>
-        </div>
-      </div>
+      </section>
 
       {item.open_incident_count > 0 ? (
         <section aria-labelledby="open-incidents-title" className="rounded-xl border border-red-200 bg-white">
           <div className="border-b border-red-100 px-4 py-4 sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-800" aria-hidden="true">!</span>
-                <div>
-                  <h2 id="open-incidents-title" className="text-base font-semibold text-slate-950">
-                    {incidentCountLabel(item.open_incident_count)} ouvert{item.open_incident_count > 1 ? "s" : ""}
-                  </h2>
-                  <p className="text-sm text-slate-600">Intervention ou acquittement requis selon votre rôle.</p>
-                </div>
-              </div>
-            </div>
+            <h2 id="open-incidents-title" className="text-base font-semibold text-slate-950">
+              {incidentCountLabel(item.open_incident_count)} ouvert{item.open_incident_count > 1 ? "s" : ""}
+            </h2>
+            <p className="text-sm text-slate-600">Intervention ou acquittement requis selon votre rôle.</p>
           </div>
 
           {incidents.loading ? (

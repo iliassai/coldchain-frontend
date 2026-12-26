@@ -52,7 +52,6 @@
 .app-nav-label { margin: 39px 10px 10px; color: #87939f; font-size: 10px; font-weight: 750; letter-spacing: .12em; }
 .app-nav { display: grid; gap: 5px; }
 .app-nav-link { display: flex; min-height: 43px; align-items: center; gap: 11px; border-radius: 8px; padding: 10px 11px; color: #536373; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
-.app-nav-link svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .app-nav-link:hover { background: #f3f6f7; color: var(--cc-ink); }
 .app-nav-link-active { background: #e7f3f4; color: #086873; }
 .app-nav-link-active:hover { background: #dceff0; color: #075b65; }
